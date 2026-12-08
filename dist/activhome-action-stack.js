@@ -1,5 +1,11 @@
-// Activhome Action Stack - v0.1.4 (no-build, dependency-free)
+// Activhome Action Stack - v0.1.5 (no-build, dependency-free)
 // Type: custom:activhome-action-stack
+//
+// CHANGELOG v0.1.5:
+// - CORRECTIF: éditeur visuel vide avec les versions récentes de Home Assistant.
+//   HA peut appeler setConfig() avant d'insérer l'éditeur dans la page : la zone de
+//   dessin (shadowRoot) n'existait pas encore, le rendu échouait sans bruit et n'était
+//   jamais retenté. La zone de dessin est désormais créée dès la construction.
 //
 // Goal:
 // - A single ha-card container with style/theme applied on container
@@ -1047,6 +1053,12 @@
   }
 
   class ActivhomeActionStackEditor extends HTMLElement {
+    constructor() {
+      super();
+      // v0.1.5 : zone de dessin créée tout de suite, quel que soit l'ordre d'appel de HA
+      this.attachShadow({ mode: "open" });
+    }
+
     set hass(hass) {
       this._hass = hass;
       if (this._form) this._form.hass = hass;
@@ -1089,6 +1101,7 @@
 
     _ensureRendered() {
       if (this._rendered) return;
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       this._rendered = true;
 
       this.shadowRoot.innerHTML = `
